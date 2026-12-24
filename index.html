@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Money Tracker</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #f7f4ef;
+    --card: #ffffff;
+    --green: #52785c;
+    --light-green: #e5eee3;
+    --pink: #f4e4e2;
+    --text: #353d36;
+    --muted: #8b948b;
+    --red: #c66d6d;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 25px 15px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    margin-bottom: 25px;
+}
+
+header h1 {
+    font-size: 26px;
+    color: var(--green);
+}
+
+header p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.total-card {
+    background: var(--green);
+    color: white;
+    padding: 25px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+
+.total-card p {
+    font-size: 13px;
+    opacity: .85;
+}
+
+.total-card h2 {
+    font-size: 35px;
+    margin-top: 5px;
+}
+
+.accounts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.035);
+}
+
+.account-title {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.balance {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 8px 0;
+}
+
+.bank .balance {
+    color: var(--green);
+}
+
+.cash .balance {
+    color: #bd8581;
+}
+
+.section {
+    margin-bottom: 20px;
+}
+
+.section h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    background: white;
+    margin-bottom: 10px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.transfer-btn {
+    background: var(--green);
+    color: white;
+    width: 100%;
+}
+
+.add-btn {
+    background: var(--light-green);
+    color: var(--green);
+}
+
+.minus-btn {
+    background: var(--pink);
+    color: #ad6666;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 12px;
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.history-item small {
+    display: block;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.positive {
+    color: var(--green);
+    font-weight: 600;
+}
+
+.negative {
+    color: var(--red);
+    font-weight: 600;
+}
+
+.empty {
+    text-align: center;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.reset {
+    background: transparent;
+    color: var(--red);
+    font-size: 11px;
+    margin-top: 20px;
+}
+
+@media(max-width: 500px) {
+    .accounts {
+        grid-template-columns: 1fr;
+    }
+
+    .total-card h2 {
+        font-size: 29px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>my money tracker ♡</h1>
+        <p>Keep track of your money, one step at a time.</p>
+    </header>
+
+    <!-- TOTAL MONEY -->
+    <div class="total-card">
+        <p>Total Money</p>
+        <h2 id="total">₱0.00</h2>
+        <p>Bank + Cash Balance</p>
+    </div>
+
+    <!-- ACCOUNTS -->
+    <div class="accounts">
+
+        <div class="card bank">
+            <p class="account-title">🏦 Money in Bank</p>
+            <div class="balance" id="bankBalance">₱0.00</div>
+            <small class="account-title">Available bank balance</small>
+        </div>
+
+        <div class="card cash">
+            <p class="account-title">👛 Money in Cash</p>
+            <div class="balance" id="cashBalance">₱0.00</div>
+            <small class="account-title">Available cash balance</small>
+        </div>
+
+    </div>
+
+    <!-- TRANSFER -->
+    <div class="card section">
+        <h3>↔️ Transfer Bank to Cash</h3>
+        <p class="account-title" style="margin-bottom:12px;">
+            Transfer money from your bank to your wallet.
+        </p>
+
+        <input type="number" id="transferAmount"
+        placeholder="Enter amount (₱)" min="0.01" step="0.01">
+
+        <button class="transfer-btn" onclick="transferMoney()">
+            Transfer to Cash
+        </button>
+    </div>
+
+    <!-- CASH MANAGEMENT -->
+    <div class="card section">
+        <h3>👛 Manage Cash</h3>
+
+        <input type="number" id="cashAmount"
+        placeholder="Enter amount (₱)" min="0.01" step="0.01">
+
+        <input type="text" id="cashNote"
+        placeholder="Description (optional)">
+
+        <div class="actions">
+            <button class="add-btn" onclick="manageCash('add')">
+                + Add Cash
+            </button>
+
+            <button class="minus-btn" onclick="manageCash('minus')">
+                − Deduct Cash
+            </button>
+        </div>
+    </div>
+
+    <!-- BANK MANAGEMENT -->
+    <div class="card section">
+        <h3>🏦 Manage Bank</h3>
+        <p class="account-title" style="margin-bottom:12px;">
+            Add money when you receive a bank deposit.
+        </p>
+
+        <input type="number" id="bankAmount"
+        placeholder="Enter amount (₱)" min="0.01" step="0.01">
+
+        <input type="text" id="bankNote"
+        placeholder="Description (optional)">
+
+        <button class="transfer-btn" onclick="addBank()">
+            + Add to Bank
+        </button>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="card section">
+        <h3>📋 Transaction History</h3>
+        <div id="history">
+            <div class="empty">No transactions yet.</div>
+        </div>
+    </div>
+
+    <center>
+        <button class="reset" onclick="resetTracker()">
+            Reset all data
+        </button>
+    </center>
+
+</div>
+
+<script>
+
+// LOAD SAVED DATA
+let data = JSON.parse(localStorage.getItem('moneyTracker')) || {
+    bank: 0,
+    cash: 0,
+    history: []
+};
+
+function save() {
+    localStorage.setItem('moneyTracker', JSON.stringify(data));
+    render();
+}
+
+function money(amount) {
+    return '₱' + amount.toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// UPDATE DISPLAY
+function render() {
+    document.getElementById('bankBalance').textContent =
+        money(data.bank);
+
+    document.getElementById('cashBalance').textContent =
+        money(data.cash);
+
+    document.getElementById('total').textContent =
+        money(data.bank + data.cash);
+
+    let history = document.getElementById('history');
+
+    if (data.history.length === 0) {
+        history.innerHTML =
+            '<div class="empty">No transactions yet.</div>';
+        return;
+    }
+
+    history.innerHTML = data.history.map(item => `
+        <div class="history-item">
+            <div>
+                <strong>${escapeHTML(item.type)}</strong>
+                <small>${escapeHTML(item.note)} · ${item.date}</small>
+            </div>
+            <span class="${item.amount >= 0 ? 'positive' : 'negative'}">
+                ${item.amount >= 0 ? '+' : '-'}${money(Math.abs(item.amount))}
+            </span>
+        </div>
+    `).join('');
+}
+
+function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+function record(type, amount, note) {
+    data.history.unshift({
+        type: type,
+        amount: amount,
+        note: note,
+        date: new Date().toLocaleString()
+    });
+}
+
+// TRANSFER BANK TO CASH
+function transferMoney() {
+    let amount = Number(
+        document.getElementById('transferAmount').value
+    );
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert('Please enter a valid amount.');
+        return;
+    }
+
+    if (amount > data.bank) {
+        alert('Insufficient bank balance!');
+        return;
+    }
+
+    data.bank -= amount;
+    data.cash += amount;
+
+    record('Bank → Cash Transfer', amount, 'Transferred to cash');
+
+    document.getElementById('transferAmount').value = '';
+
+    save();
+}
+
+// ADD OR DEDUCT CASH
+function manageCash(action) {
+    let amount = Number(
+        document.getElementById('cashAmount').value
+    );
+
+    let note = document.getElementById('cashNote').value.trim()
+        || (action === 'add' ? 'Cash added' : 'Cash expense');
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert('Please enter a valid amount.');
+        return;
+    }
+
+    if (action === 'add') {
+        data.cash += amount;
+        record('Cash Added', amount, note);
+    } else {
+        if (amount > data.cash) {
+            alert('Insufficient cash balance!');
+            return;
+        }
+
+        data.cash -= amount;
+        record('Cash Deducted', -amount, note);
+    }
+
+    document.getElementById('cashAmount').value = '';
+    document.getElementById('cashNote').value = '';
+
+    save();
+}
+
+// ADD MONEY TO BANK
+function addBank() {
+    let amount = Number(
+        document.getElementById('bankAmount').value
+    );
+
+    let note = document.getElementById('bankNote').value.trim()
+        || 'Bank deposit';
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert('Please enter a valid amount.');
+        return;
+    }
+
+    data.bank += amount;
+
+    record('Bank Added', amount, note);
+
+    document.getElementById('bankAmount').value = '';
+    document.getElementById('bankNote').value = '';
+
+    save();
+}
+
+// RESET
+function resetTracker() {
+    if (confirm('Are you sure you want to reset all balances and transactions?')) {
+        data = {
+            bank: 0,
+            cash: 0,
+            history: []
+        };
+
+        save();
+    }
+}
+
+// INITIAL DISPLAY
+render();
+
+</script>
+
+</body>
+</html>
